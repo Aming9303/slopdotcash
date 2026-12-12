@@ -201,7 +201,7 @@ function parseScalar(raw: string): string | undefined {
     return match[1].replaceAll("''", "'");
   }
   const plain = trimmed.replace(/\s+#.*$/u, "").trim();
-  if (/^[\[\]{},#&*!|>%@`]/u.test(plain) || /^[-?:](?:\s|$)/u.test(plain) || plain.includes(": ") || plain.endsWith(":")) {
+  if (/^[[\]{},#&*!|>%@`]/u.test(plain) || /^[-?:](?:\s|$)/u.test(plain) || /:[ \t]/u.test(plain) || plain.endsWith(":")) {
     return undefined;
   }
   return plain;
