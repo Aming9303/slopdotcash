@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cli-validation-windows-local-file-segments
+  cancel-in-progress: true
+
 jobs:
   cli-linux:
     runs-on: ubuntu-latest
@@ -32,6 +36,7 @@ jobs:
           job: tests
       - name: Check the CLI package
         run: |
+          set -euo pipefail
           mkdir -p .cache
           timeout --signal=INT --kill-after=30s 35m pnpm all "@repo/cli#test" "@repo/cli#typecheck" --concurrency=3 --summarize --log-order=stream 2>&1 | tee .cache/cli-validation.log
       - name: Retain validation output
