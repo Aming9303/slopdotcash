@@ -97,6 +97,19 @@ describe("publish-skill CRLF frontmatter parsing", () => {
     }
   });
 
+  test("refuses a delimiter comment without separating whitespace", async () => {
+    for (const [opening, closing] of [["---# skill", "---"], ["---", "---# done"]]) {
+      const scratch = makeSkillRepo(`${opening}\nname: slop-contributor\ndescription: "Valid contributor skill"\n${closing}\n`);
+      try {
+        const rec = createRecorder();
+        expect(await runCli({ argv: ["publish-skill", "validate", "--skill", "slop-contributor", "--json"],
+          commands, rootDir: scratch, cwd: scratch, io: rec.io })).toBe(1);
+      } finally {
+        fs.rmSync(scratch, { recursive: true, force: true });
+      }
+    }
+  });
+
   test("still rejects invalid CRLF closing delimiters", async () => {
     const scratch = makeSkillRepo(
       '---\r\nname: slop-contributor\r\ndescription: "Valid contributor skill"\r\n---extra\r\n',
